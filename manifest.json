@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Facebook Unfollower Pro",
+  "version": "1.1",
+  "description": "Premium automation for unfollowing everyone on Facebook with auto-scroll and persistence.",
+  "icons": {
+    "16": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.facebook.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/*/following*"],
+      "js": ["content.js"]
+    }
+  ],
+  "commands": {
+    "start_unfollowing": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Start unfollowing"
+    },
+    "stop_unfollowing": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+X",
+        "mac": "Command+Shift+X"
+      },
+      "description": "Stop unfollowing"
+    }
+  }
+}

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>FB Unfollower Pro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+    :root {
+      --green: #39ff14;
+      --green-dim: #22cc0a;
+      --green-muted: #1a8c07;
+      --red: #ff3b3b;
+      --yellow: #ffd600;
+      --blue: #00cfff;
+      --bg: #0a0c0a;
+      --bg2: #111411;
+      --border: #1e2b1e;
+      --text: #c8e6c9;
+      --muted: #4a6a4a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      background: var(--bg);
+      color: var(--green);
+      width: 420px;
+      user-select: none;
+    }
+
+    /* ── Title bar ── */
+    .titlebar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+    .titlebar-label {
+      flex: 1;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    /* ── Stats row ── */
+    .stats {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      flex: 1;
+      padding: 10px 0;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+    }
+    .stat .lbl {
+      font-size: 0.58rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 3px;
+    }
+
+    /* ── Now processing ── */
+    #nowBar {
+      background: #0d1a0d;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 0.72rem;
+      color: var(--yellow);
+      min-height: 28px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #nowBar span { color: var(--green-dim); }
+
+    /* ── Terminal log ── */
+    .term-wrap {
+      position: relative;
+    }
+    .term-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 14px;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    #clearLogBtn {
+      background: none;
+      border: 1px solid #2a3a2a;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.6rem;
+      padding: 2px 7px;
+      cursor: pointer;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+    }
+    #clearLogBtn:hover { color: var(--red); border-color: var(--red); }
+
+    #termLog {
+      height: 200px;
+      overflow-y: auto;
+      padding: 6px 0;
+      background: var(--bg);
+    }
+
+    .log-line {
+      padding: 2px 14px;
+      font-size: 0.73rem;
+      line-height: 1.7;
+      display: flex;
+      gap: 8px;
+      animation: fadeIn 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .log-line .ts    { color: var(--muted); flex-shrink: 0; }
+    .log-line .sym   { flex-shrink: 0; width: 14px; text-align: center; }
+    .log-line .who   { color: #90ee90; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .log-line .state { flex-shrink: 0; }
+    .log-line .reason{ color: var(--muted); font-size: 0.65rem; flex-shrink: 0; }
+
+    .log-line.ok   .sym { color: var(--green); }
+    .log-line.ok   .state { color: var(--green); }
+    .log-line.fail .sym { color: var(--red); }
+    .log-line.fail .state { color: var(--red); }
+    .log-line.info .sym { color: var(--blue); }
+    .log-line.info .state { color: var(--blue); }
+    .log-line.proc .sym { color: var(--yellow); }
+    .log-line.proc .state { color: var(--yellow); }
+
+    /* ── Controls ── */
+    .controls {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      background: var(--bg2);
+    }
+
+    .rpm-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .rpm-row label { white-space: nowrap; }
+    select#rpmSelect {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--green);
+      font-family: inherit;
+      font-size: 0.72rem;
+      padding: 5px 8px;
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    select#rpmSelect:focus { border-color: var(--green-muted); }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button.term-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 10px;
+      border: 1px solid;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+    }
+    #startBtn {
+      background: #0d2a0d;
+      color: var(--green);
+      border-color: var(--green-muted);
+    }
+    #startBtn:hover:not(:disabled) {
+      background: #0f3d0f;
+      box-shadow: 0 0 10px rgba(57,255,20,0.2);
+    }
+    #stopBtn {
+      background: #2a0d0d;
+      color: var(--red);
+      border-color: #6a1a1a;
+    }
+    #stopBtn:hover:not(:disabled) {
+      background: #3d0f0f;
+      box-shadow: 0 0 10px rgba(255,59,59,0.2);
+    }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .shortcuts {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 14px 6px;
+      font-size: 0.6rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e2b1e; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Title bar -->
+  <div class="titlebar">
+    <div class="dot r"></div>
+    <div class="dot y"></div>
+    <div class="dot g"></div>
+    <div class="titlebar-label">fb-unfollower-pro — bash</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="val" id="foundCount">0</div>
+      <div class="lbl">Discovered</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="unfollowCount">0</div>
+      <div class="lbl">Unfollowed</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="failCount">0</div>
+      <div class="lbl">Failed</div>
+    </div>
+  </div>
+
+  <!-- Now processing bar -->
+  <div id="nowBar"><span>$</span> idle — press START</div>
+
+  <!-- Terminal log -->
+  <div class="term-wrap">
+    <div class="term-header">
+      <span>ACTIVITY LOG</span>
+      <button id="clearLogBtn">CLEAR</button>
+    </div>
+    <div id="termLog">
+      <div class="log-line info">
+        <span class="ts">--:--:--</span>
+        <span class="sym">ℹ</span>
+        <span class="who">Ready. Navigate to facebook.com/[you]/following</span>
+        <span class="state"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="rpm-row">
+      <label>RPM&nbsp;▸</label>
+      <select id="rpmSelect">
+        <option value="4">4 RPM — Safe (one every 15s)</option>
+        <option value="6">6 RPM — Cautious (every 10s)</option>
+        <option value="12" selected>12 RPM — Balanced (every 5s)</option>
+        <option value="20">20 RPM — Fast (every 3s)</option>
+        <option value="30">30 RPM — Turbo (every 2s)</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="term-btn" id="startBtn">▶ START</button>
+      <button class="term-btn" id="stopBtn" disabled>■ STOP</button>
+    </div>
+  </div>
+
+  <div class="shortcuts">
+    <span>Start: Ctrl+Shift+S</span>
+    <span>Stay on the "Following" tab</span>
+    <span>Stop: Ctrl+Shift+X</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
